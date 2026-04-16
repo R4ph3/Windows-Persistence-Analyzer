@@ -1,0 +1,76 @@
+# Windows Persistence Analyzer — Requirements & Setup
+# Python 3.8+ on Windows only (winreg, subprocess calls to PowerShell)
+
+# Core dependencies (stdlib only, no pip needed for core functionality):
+#   winreg        — built-in on Windows
+#   tkinter       — built-in on Windows Python
+#   multiprocessing, subprocess, json, re, pathlib — all stdlib
+
+# Optional (for background image in GUI):
+Pillow>=9.0.0
+
+# ---------------------------------------------------------------------------
+# Quick start
+# ---------------------------------------------------------------------------
+#
+# 1. Copy entire WPA/ folder to the target Windows machine
+# 2. Run as Administrator (required for registry access to HKLM keys):
+#
+#      python WPA_main.py
+#
+# 3. Click "Start Scan"
+# 4. Results are saved to WPA/output/scan_results.json
+#
+# ---------------------------------------------------------------------------
+# Running individual modules (for testing / integration):
+# ---------------------------------------------------------------------------
+#
+#   python runKeys_module.py          > run_keys.json
+#   python modifiedServices_module.py > services.json
+#   python scheduledTasks_module.py   > tasks.json
+#   python wmiSubscriptions_module.py > wmi.json
+#   python dllHijacking_module.py     > dll.json
+#   python startupFolders_module.py   > startup.json
+#   python ifeoHijack_module.py       > ifeo.json
+#   python appInitAndWinlogon_module.py > appinit.json
+#   python comHijacking_module.py     > com.json
+#   python liveProcessCorrelation_module.py > procs.json
+#
+# ---------------------------------------------------------------------------
+# Output format
+# ---------------------------------------------------------------------------
+#
+# scan_results.json structure:
+# {
+#   "scan_meta":    { timestamp, hostname, username, os_version, wpa_version },
+#   "summary":      { total_suspicious_findings, severity_breakdown, modules_ok, modules_error },
+#   "modules":      { <module_name>: { status, duration, error, data } },
+#   "all_suspicious": [ <flat list of all suspicious findings across modules> ],
+#   "new_since_baseline": [ <only present if baseline exists> ]
+# }
+#
+# ---------------------------------------------------------------------------
+# Severity scale (unified across all modules)
+# ---------------------------------------------------------------------------
+#
+#   0–29   → low
+#   30–59  → medium
+#   60–84  → high
+#   85–100 → critical
+#
+# ---------------------------------------------------------------------------
+# MITRE ATT&CK coverage
+# ---------------------------------------------------------------------------
+#
+#   T1547.001  Run Keys / Startup Folder         (runKeys, startupFolders)
+#   T1543.003  Windows Service                   (modifiedServices)
+#   T1574.001  DLL Search Order Hijacking        (dllHijacking)
+#   T1574.009  Unquoted Service Path             (dllHijacking, modifiedServices)
+#   T1053.005  Scheduled Task                    (scheduledTasks)
+#   T1546.003  WMI Event Subscription            (wmiSubscriptions)
+#   T1546.010  AppInit DLLs                      (appInitAndWinlogon)
+#   T1546.012  IFEO Injection                    (ifeoHijack)
+#   T1546.015  COM Hijacking                     (comHijacking)
+#   T1547.002  Authentication Package            (appInitAndWinlogon)
+#   T1547.004  Winlogon Helper DLL               (appInitAndWinlogon)
+#   T1547.008  LSASS Driver                      (appInitAndWinlogon)
